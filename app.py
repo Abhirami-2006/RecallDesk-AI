@@ -3,6 +3,24 @@ import os
 import streamlit as st
 from dotenv import load_dotenv
 
+# Load local .env file
+load_dotenv(override=True)
+
+# Load Streamlit Cloud Secrets
+try:
+    for key in [
+        "GROQ_API_KEY",
+        "HINDSIGHT_API_KEY",
+        "HINDSIGHT_API_URL",
+        "HINDSIGHT_BANK_ID",
+        "GROQ_MODEL"
+    ]:
+        if key in st.secrets:
+            os.environ[key] = str(st.secrets[key])
+except Exception:
+    pass
+
+# Import agents after loading API keys
 from agents.orchestrator import handle_customer_message
 from backend.customer_manager import (
     get_sample_customers,
@@ -14,8 +32,6 @@ from backend.history_manager import (
     save_interaction,
     get_customer_history
 )
-
-load_dotenv(override=True)
 
 # Initialize permanent SQLite interaction history.
 initialize_history_db()
