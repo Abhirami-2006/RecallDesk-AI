@@ -1,0 +1,10 @@
+﻿{
+  "demo-customer-001": {
+    "name": "Alex Morgan",
+    "segment": "Returning customer"
+  },
+  "demo-customer-002": {
+    "name": "Jamie Taylor",
+    "segment": "New customer"
+  }
+}
