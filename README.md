@@ -1,157 +1,536 @@
-<div align="center">
+\# RecallDesk AI
 
-# RecallDesk AI
+\### A Customer Support AI That Remembers, Learns, and Personalizes Every Interaction
 
-### Customer Intelligence · Context-Aware Support · Retention Insights
 
-A multi-agent customer-support prototype that combines LLM-generated responses with persistent customer context, interaction history, and lightweight risk signals.
 
-</div>
+RecallDesk AI is an AI-powered customer support and intelligence platform built using Python, Groq, Hindsight, and Streamlit.
 
----
 
-## Overview
 
-RecallDesk AI explores how customer-support teams can respond with continuity instead of treating every message as an isolated conversation. The application brings together specialised agents for support, memory, risk assessment, retention insights, and orchestration.
+Unlike traditional chatbots that treat every conversation independently, RecallDesk uses persistent customer memory to remember previous interactions, understand changing preferences, and generate personalized support responses.
 
-**Current status:** Working prototype. The churn-risk estimate is rule-based, not a trained predictive model.
 
-## Core Capabilities
 
-| Capability | Implementation |
+\## 🚀 What We Built
+
+
+
+\- AI-powered customer support using Groq.
+
+\- Persistent customer memory using Hindsight.
+
+\- Customer preference tracking and updates.
+
+\- Risk and escalation analysis.
+
+\- Customer retention insights.
+
+\- Six specialized agents working together.
+
+\- Customer history and interaction storage using SQLite.
+
+\- Analytics dashboard with eight chart-based views.
+
+\- Administrator and restricted judge access.
+
+
+
+\## 🧠 Hindsight Integration — Our Core Innovation
+
+
+
+Hindsight is the long-term memory layer of RecallDesk AI.
+
+
+
+It enables our AI system to retain and recall important customer information across multiple interactions, allowing the support agent to respond using previous customer context.
+
+
+
+\### How We Use Hindsight
+
+
+
+1\. Retain: Important customer interactions and preferences are stored in Hindsight.
+
+2\. Recall: Relevant memories are retrieved when a customer starts a new interaction.
+
+3\. Contextualize: The orchestrator provides the recalled information to the support agent.
+
+4\. Respond: Groq generates a personalized response using the current request and recalled memory.
+
+5\. Update: New information and changed preferences are retained for future interactions.
+
+
+
+We use customer-specific memory banks to maintain separate customer contexts.
+
+
+
+\### Real Example — Customer Preference Update
+
+
+
+Consider a customer who initially prefers email support but later changes their preference to phone support.
+
+
+
+RecallDesk:
+
+\- Retains the original preference.
+
+\- Recognizes the updated preference.
+
+\- Retrieves the latest customer context.
+
+\- Responds using phone support instead of the outdated email preference.
+
+
+
+During development, we identified and fixed a preference-update issue involving preference recognition, memory context, and response generation.
+
+
+
+This demonstrates how Hindsight helps AI agents maintain continuity and respond consistently as customer preferences change.
+
+
+
+\## 🏗️ System Architecture
+
+
+
+```text
+
+&#x20;             Customer
+
+&#x20;                |
+
+&#x20;                v
+
+&#x20;        Streamlit Dashboard
+
+&#x20;                |
+
+&#x20;                v
+
+&#x20;           Orchestrator
+
+&#x20;                |
+
+&#x20;      +---------+---------+
+
+&#x20;      |         |         |
+
+&#x20;      v         v         v
+
+&#x20;   Memory    Support     Risk
+
+&#x20;    Agent     Agent     Agent
+
+&#x20;      |         |         |
+
+&#x20;      v         v         v
+
+&#x20;  Hindsight   Groq    Risk Analysis
+
+&#x20;      |
+
+&#x20;  Retain / Recall
+
+&#x20;      |
+
+&#x20;      v
+
+&#x20;Customer Context
+
+&#x20;      |
+
+&#x20;      v
+
+&#x20;Personalized Response
+
+
+
+&#x20;Additional Agents:
+
+&#x20;- Retention Agent
+
+&#x20;- Learning Agent
+
+
+
+&#x20;SQLite:
+
+&#x20;Customer and Interaction History
+
+```
+
+
+
+\## 🤖 Specialized AI Agents
+
+
+
+| Agent | Responsibility |
+
 |---|---|
-| Context-aware support | Groq-powered response generation |
-| Persistent customer context | Hindsight memory integration |
-| Interaction history | Local SQLite storage |
-| Message risk assessment | Rule-based complaint and risk signals |
-| Retention insights | Rule-based churn-risk scoring |
-| Customer workspace | Streamlit dashboard |
-| Agent coordination | Orchestrator coordinating specialised agents |
 
-## Architecture
+| Orchestrator | Coordinates the complete workflow |
 
-```text
-Customer message
-      |
-      v
-Streamlit application
-      |
-      v
-Agent orchestrator
-  |       |       |        |
-  v       v       v        v
-Support  Memory  Risk   Retention
-Agent    Agent   Agent    Agent
-  |       |       |        |
-  v       v       v        v
-Groq   Hindsight SQLite  Risk signals
-      |
-      v
-Contextual support response
+| Memory Agent | Handles customer memory using Hindsight |
+
+| Support Agent | Generates personalized support responses |
+
+| Risk Agent | Identifies potential risks and escalations |
+
+| Retention Agent | Provides customer retention insights |
+
+| Learning Agent | Supports insights from previous interactions |
+
+
+
+\## 📊 Key Features and Outcomes
+
+
+
+\- Persistent memory across conversations.
+
+\- Customer-specific memory retrieval.
+
+\- Updated preference recognition.
+
+\- Context-aware AI responses.
+
+\- Customer interaction history.
+
+\- Risk and retention insights.
+
+\- Eight chart-based dashboard views.
+
+\- Role-based access for administrators and judges.
+
+
+
+\## 🛠️ Technology Stack
+
+
+
+| Component | Technology |
+
+|---|---|
+
+| Frontend and Dashboard | Streamlit |
+
+| AI Language Model | Groq |
+
+| Persistent Agent Memory | Hindsight |
+
+| Programming Language | Python |
+
+| Database | SQLite |
+
+| Authentication | Password hashing, OTP and sessions |
+
+| Configuration | Environment variables |
+
+
+
+\## ⚙️ Run Locally
+
+
+
+\### 1. Clone the repository
+
+
+
+```bash
+
+git clone https://github.com/Abhirami-2006/RecallDesk-AI.git
+
+cd RecallDesk-AI
+
 ```
 
-The architecture separates responsibilities so individual workflows can be improved and tested independently.
 
-## Technology Stack
 
-- **Language:** Python
-- **Application:** Streamlit
-- **LLM integration:** Groq API
-- **Long-term memory:** Hindsight
-- **Local persistence:** SQLite
-- **Configuration:** python-dotenv
+\### 2. Create a virtual environment
 
-## Repository Structure
 
-```text
-RecallDesk-AI/
-├── agents/
-│   ├── learning_agent.py
-│   ├── memory_agent.py
-│   ├── orchestrator.py
-│   ├── retention_agent.py
-│   ├── risk_agent.py
-│   └── support_agent.py
-├── backend/
-│   ├── agent_tools.py
-│   ├── customer_manager.py
-│   └── history_manager.py
-├── memory/
-│   └── hindsight_manager.py
-├── data/
-├── tests/
-├── app.py
-├── requirements.txt
-├── .env.example
-└── README.md
+
+```bash
+
+python -m venv .venv
+
 ```
 
-## Run Locally
 
-1. Clone the repository:
 
-   ```bash
-   git clone https://github.com/Abhirami-2006/RecallDesk-AI.git
-   cd RecallDesk-AI
-   ```
+Activate it on Windows:
 
-2. Create and activate a virtual environment.
 
-   **Windows PowerShell**
-   ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   ```
 
-   **macOS / Linux**
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate
-   ```
+```powershell
 
-3. Install dependencies:
+.\\.venv\\Scripts\\Activate.ps1
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+```
 
-4. Create a local `.env` file based on `.env.example` and add your own service credentials.
 
-5. Start the app:
 
-   ```bash
-   streamlit run app.py
-   ```
+\### 3. Install dependencies
 
-## Configuration
 
-The application uses the following environment variables where configured:
 
-- `GROQ_API_KEY`
-- `GROQ_MODEL`
-- `HINDSIGHT_API_KEY`
-- `HINDSIGHT_API_URL`
-- `HINDSIGHT_BANK_ID`
+```bash
 
-Never commit real credentials, tokens, or local `.env` files.
+pip install -r requirements.txt
 
-## Important Notes
+```
 
-- Retention and churn-risk outputs are prototype estimates based on rule-based signals; they are **not** predictions from a trained machine-learning model.
-- Generated support responses should be reviewed by a human, especially for complaints, cancellations, payment disputes, and other sensitive cases.
-- Hindsight and Groq require valid credentials and service availability.
 
-## Roadmap
 
-- Expand automated tests for agent workflows.
-- Improve observability and error handling for external services.
-- Evaluate risk signals against labelled examples before making predictive claims.
-- Add deployment guidance and reproducible demo data.
+\### 4. Configure environment variables
 
----
 
-<div align="center">
 
-Built as an educational software project exploring agent orchestration, customer memory, and AI-assisted support.
+Create a `.env` file containing the required:
 
-</div>
+
+
+\- Groq API key.
+
+\- Hindsight connection configuration.
+
+\- Application authentication settings.
+
+\- Demo account credentials.
+
+
+
+Never upload API keys, passwords, or `.env` files to GitHub.
+
+
+
+\### 5. Run the application
+
+
+
+```bash
+
+python -m streamlit run app.py
+
+```
+
+
+
+\## ☁️ Hindsight Integration and Deployment
+
+
+
+\### Hindsight Integration
+
+
+
+RecallDesk integrates Hindsight through its Python client.
+
+
+
+Hindsight provides:
+
+\- Long-term memory retention.
+
+\- Relevant customer memory retrieval.
+
+\- Customer-specific memory context.
+
+\- Persistent information across interactions.
+
+
+
+The Hindsight connection is configured using environment variables.
+
+
+
+\### Application Deployment
+
+
+
+The verified local application run command is:
+
+
+
+```bash
+
+python -m streamlit run app.py
+
+```
+
+
+
+Application hosting details:
+
+
+
+\- Hosting platform: Add your actual deployment platform.
+
+\- Live application URL: Add your working public URL.
+
+
+
+A local Streamlit address is not accessible to remote judges. Make sure the deployed application is publicly accessible before submission.
+
+
+
+\## 🔐 JUDGE DEMO ACCESS
+
+
+
+\### Evaluation Login Credentials
+
+
+
+| Detail | Value |
+
+|---|---|
+
+| Application URL | Your deployed application URL |
+
+| Username | `judge` |
+
+| Password | GFX4FpWlveUEW6zVIq1d-Hyy57Q0MMQq |
+
+
+
+\### What Judges Can Explore
+
+
+
+\- Sample customer profiles.
+
+\- AI-powered customer support.
+
+\- Hindsight memory retention and recall.
+
+\- Customer preference updates.
+
+\- Customer insights and analytics.
+
+
+
+\### Access Permissions
+
+
+
+\- Restricted demo access.
+
+\- No administrator settings.
+
+\- No unrestricted customer management.
+
+\- No administrator OTP required.
+
+
+
+The judge account is separate from the administrator account and is intended for project evaluation.
+
+
+
+\*\*Welcome to RecallDesk AI — experience customer support with persistent AI memory!\*\*
+
+
+
+\## 🏆 Hackathon Submission Deliverables
+
+
+
+Our submission demonstrates the practical application of Hindsight-powered agent memory.
+
+
+
+| Hackathon Requirement | Deliverable |
+
+|---|---|
+
+| GitHub Repository | Clean and documented source code |
+
+| Demo Video | 2–5 minute project walkthrough |
+
+| Live Project Demo | Interactive application demonstration |
+
+| Technical Article | Project implementation and Hindsight integration |
+
+| LinkedIn Post | Project introduction and article promotion |
+
+| Hindsight Explanation | Demonstration of memory retention and recall |
+
+
+
+\### What Our Demonstration Highlights
+
+
+
+1\. The customer support problem we address.
+
+2\. How Hindsight retains customer information.
+
+3\. How the agent recalls previous customer context.
+
+4\. How preference changes are recognized.
+
+5\. How the orchestrator and specialized agents work together.
+
+6\. How persistent memory improves the customer support experience.
+
+
+
+\## ⚠️ Current Prototype Limitations
+
+
+
+\- Risk and retention insights currently use rule-based logic.
+
+\- The prototype requires further production security testing.
+
+\- Deployment availability must be verified before evaluation.
+
+\- Further testing is required for scalability and reliability.
+
+
+
+\## 🔮 Future Scope
+
+
+
+\- Advanced predictive customer-risk analysis.
+
+\- Improved memory and learning workflows.
+
+\- More detailed customer intelligence.
+
+\- Production-grade security and deployment.
+
+\- Scalable multi-customer support.
+
+
+
+\## 🙌 Acknowledgements
+
+
+
+\- \[Hindsight](https://github.com/hindsightai/hindsight) — Persistent AI agent memory.
+
+\- \[Groq](https://groq.com/) — AI language model inference.
+
+
+
+\---
+
+
+
+\### RecallDesk AI
+
+
+
+\*\*Support that remembers, understands, and improves.\*\*
+

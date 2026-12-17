@@ -1,19 +1,13 @@
-
-import re
+﻿import re
 import sqlite3
 from pathlib import Path
 from datetime import datetime, timezone
 
-DB_PATH = (
-    Path(__file__).resolve().parent.parent
-    / "data"
-    / "recalldesk_history.db"
-)
+DB_PATH = Path(__file__).resolve().parent.parent / "data" / "recalldesk_history.db"
 
 
 def initialize_preferences_db():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-
     with sqlite3.connect(DB_PATH) as conn:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS customer_preferences (
@@ -28,32 +22,38 @@ def initialize_preferences_db():
 
 def update_support_preference(customer_id, message):
     initialize_preferences_db()
+    text = message.lower().strip()
 
-    text = message.lower()
+    channels = {
+        "email": r"\b(email|e-mail|mail)\b",
+        "phone": r"\b(phone|mobile|cell|call|telephone)\b"
+    }
 
-    has_update_intent = bool(re.search(
-        r"\b(prefer|switch|change|update|updated|instead|rather)\b",
+    matches = []
+    for channel, pattern in channels.items():
+        matches.extend(
+            (match.start(), channel)
+            for match in re.finditer(pattern, text)
+        )
+
+    if not matches:
+        return None
+
+    intent = re.search(
+        r"\b(prefer(?:s|red|ring)?|switch|change|update|use|through|via|"
+        r"want|current|it is|it's|rather|instead)\b",
         text
-    ))
+    )
 
-    if not has_update_intent:
+    if not intent:
         return None
 
-    if re.search(r"\b(phone|call)\b", text):
-        preference = "phone"
-    elif re.search(r"\b(email|e-mail)\b", text):
-        preference = "email"
-    else:
-        return None
+    preference = max(matches)[1]
 
     with sqlite3.connect(DB_PATH) as conn:
         conn.execute("""
-            INSERT INTO customer_preferences (
-                customer_id,
-                preference_key,
-                preference_value,
-                updated_at
-            )
+            INSERT INTO customer_preferences
+            (customer_id, preference_key, preference_value, updated_at)
             VALUES (?, 'support_method', ?, ?)
             ON CONFLICT(customer_id, preference_key)
             DO UPDATE SET
@@ -70,7 +70,6 @@ def update_support_preference(customer_id, message):
 
 def get_support_preference(customer_id):
     initialize_preferences_db()
-
     with sqlite3.connect(DB_PATH) as conn:
         result = conn.execute("""
             SELECT preference_value

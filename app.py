@@ -13,7 +13,9 @@ try:
         "HINDSIGHT_API_KEY",
         "HINDSIGHT_API_URL",
         "HINDSIGHT_BANK_ID",
-        "GROQ_MODEL"
+        "GROQ_MODEL",
+        "DEMO_USERNAME",
+        "DEMO_PASSWORD"
     ]:
         if key in st.secrets:
             os.environ[key] = str(st.secrets[key])
@@ -24,7 +26,8 @@ except Exception:
 from agents.orchestrator import handle_customer_message
 from backend.customer_manager import (
     get_sample_customers,
-    validate_customer_id
+    validate_customer_id,
+    add_customer
 )
 from backend.agent_tools import risk_color
 from backend.history_manager import (
@@ -32,6 +35,20 @@ from backend.history_manager import (
     save_interaction,
     get_customer_history
 )
+
+from backend.auth_manager import (
+    initialize_auth_db,
+    admin_exists,
+    create_admin,
+    verify_login,
+    initialize_otp_db,
+    get_admin_email,
+    send_admin_otp,
+    verify_admin_otp
+)
+
+initialize_auth_db()
+initialize_otp_db()
 
 # Initialize permanent SQLite interaction history.
 initialize_history_db()
@@ -192,6 +209,79 @@ hr {
 """, unsafe_allow_html=True)
 
 
+# -------------------- ADMIN + JUDGE AUTHENTICATION --------------------
+
+if not admin_exists():
+    st.subheader("Create administrator account")
+    with st.form("create_admin_form"):
+        new_username = st.text_input("Administrator username")
+        new_password = st.text_input("Administrator password", type="password")
+        submitted = st.form_submit_button("Create administrator")
+    if submitted:
+        success, message = create_admin(new_username, new_password)
+        if success:
+            st.success(message)
+            st.rerun()
+        else:
+            st.error(message)
+    st.stop()
+
+if not st.session_state.get("authenticated_admin"):
+    st.title("RecallDesk AI")
+    st.subheader("Secure access")
+
+    pending = st.session_state.get("pending_admin")
+
+    if not pending:
+        with st.form("login_form"):
+            username = st.text_input("Username")
+            password = st.text_input("Password", type="password")
+            submitted = st.form_submit_button("Sign in")
+        if submitted:
+            demo_user = os.getenv("DEMO_USERNAME", "")
+            demo_pass = os.getenv("DEMO_PASSWORD", "")
+            if demo_user and username == demo_user and password == demo_pass:
+                st.session_state.authenticated_admin = demo_user
+                st.session_state.user_role = "judge"
+                st.rerun()
+            else:
+                success, message = verify_login(username, password)
+                if success:
+                    email = get_admin_email(username)
+                    if not email:
+                        st.error("Admin email is not configured. Contact the administrator.")
+                    else:
+                        st.session_state.pending_admin = username.strip().lower()
+                        sent, msg = send_admin_otp(username)
+                        if sent:
+                            st.success("OTP sent to your registered email.")
+                            st.rerun()
+                        else:
+                            st.error(msg)
+                else:
+                    st.error(message)
+    else:
+        st.info("Enter the six-digit OTP sent to your registered email.")
+        with st.form("otp_form"):
+            otp = st.text_input("Email OTP", max_chars=6)
+            submitted = st.form_submit_button("Verify OTP")
+        if submitted:
+            success, message = verify_admin_otp(pending, otp.strip())
+            if success:
+                st.session_state.authenticated_admin = pending
+                st.session_state.user_role = "admin"
+                del st.session_state["pending_admin"]
+                st.success("Admin login successful.")
+                st.rerun()
+            else:
+                st.error(message)
+        if st.button("Resend OTP"):
+            sent, msg = send_admin_otp(pending)
+            st.success(msg) if sent else st.error(msg)
+
+    st.stop()
+
+
 # -------------------- SESSION STATE --------------------
 
 customers = get_sample_customers()
@@ -210,14 +300,65 @@ if "history_loaded_customers" not in st.session_state:
 
 with st.sidebar:
 
-    st.markdown("# 🧠 RecallDesk")
+    st.markdown("# ?? RecallDesk")
     st.caption("CUSTOMER INTELLIGENCE PLATFORM")
-    
+    st.caption(f"Signed in: {st.session_state.authenticated_admin}")
+
+    if st.button("Log out", use_container_width=True):
+        del st.session_state["authenticated_admin"]
+        st.session_state.pop("user_role", None)
+        st.session_state.pop("pending_admin", None)
+        st.rerun()
+
     st.divider()
+    if st.session_state.get('user_role') != 'judge':
+        st.markdown("### Customer Management")
 
+        with st.expander("? Add New Customer"):
+            with st.form("add_customer_form", clear_on_submit=True):
+                new_customer_id = st.text_input(
+                    "Customer ID",
+                    placeholder="e.g. customer-003"
+                )
+                new_customer_name = st.text_input("Customer Name")
+                new_customer_email = st.text_input("Email")
+                new_customer_phone = st.text_input("Phone")
 
+                new_customer_segment = st.selectbox(
+                    "Customer Segment",
+                    ["New customer", "Returning customer", "VIP customer", "At risk"]
+                )
 
+                add_submitted = st.form_submit_button(
+                    "Add Customer",
+                    use_container_width=True
+                )
+
+                if add_submitted:
+                    success, message = add_customer(
+                        new_customer_id,
+                        new_customer_name,
+                        new_customer_email,
+                        new_customer_phone,
+                        new_customer_segment
+                    )
+
+                    if success:
+                        st.success(message)
+                        st.rerun()
+                    else:
+                        st.error(message)
+
+    customers = get_sample_customers()
+    if st.session_state.get("user_role") == "judge":
+        allowed = ("demo-customer-001", "demo-customer-002")
+        customers = {cid: customers[cid] for cid in allowed if cid in customers}
     customer_options = list(customers.keys())
+    if not customer_options:
+        st.error("No demo customers are configured.")
+        st.stop()
+    if st.session_state.active_customer not in customer_options:
+        st.session_state.active_customer = customer_options[0]
 
     current_index = (
         customer_options.index(st.session_state.active_customer)
@@ -226,27 +367,21 @@ with st.sidebar:
     )
 
     selected = st.selectbox(
-        "Demo customer",
+        "Select Customer",
         customer_options,
-        index=current_index
+        index=current_index,
+        format_func=lambda cid: f"{customers[cid]['name']} ({cid})"
     )
 
-    custom_id = st.text_input(
-        "Custom customer ID",
-        placeholder="Enter a unique customer ID",
-        help="Leave blank to use the selected demo customer."
-    ).strip()
-
-    customer_id = custom_id if custom_id else selected
+    customer_id = selected
 
     if not validate_customer_id(customer_id):
-        st.error("Invalid customer ID. Use 3–64 letters, numbers, hyphens or underscores.")
+        st.error("Invalid customer ID.")
         st.stop()
 
     st.session_state.active_customer = customer_id
 
     st.divider()
-
     st.markdown("### System health")
 
     groq_ready = bool(os.getenv("GROQ_API_KEY"))
@@ -268,7 +403,6 @@ with st.sidebar:
     )
 
     st.divider()
-
     st.markdown("### Navigation")
     st.caption("Use the dashboard tabs to explore customer support and intelligence.")
 
@@ -276,7 +410,7 @@ with st.sidebar:
         st.session_state.conversations[customer_id] = []
         st.rerun()
 
-    st.caption("Prototype environment · Human review recommended")
+    st.caption("Prototype environment ? Human review recommended")
 
 
 # -------------------- CUSTOMER DATA --------------------
