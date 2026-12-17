@@ -1,7 +1,6 @@
-﻿import re
-import sqlite3
+﻿import sqlite3
+import re
 from pathlib import Path
-
 DB_PATH = Path(__file__).resolve().parent.parent / "data" / "recalldesk_history.db"
 
 SAMPLE_CUSTOMERS = {
